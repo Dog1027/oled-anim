@@ -1,6 +1,6 @@
 # 劇本與程式的協作規範
 
-你改劇本，Claude 改程式（專案說明、指令與檔案結構見 [README](../README.md)）。
+你改劇本，Claude 改程式（專案說明、指令與檔案結構見 [README](../README.zh-TW.md)）。
 劇本寫在每支動畫 `scenes/<名稱>.py` 最上面的說明文字裡，
 它是唯一的依據：程式裡所有的時間都從劇本讀出來，不另外寫數字。
 
@@ -145,4 +145,4 @@ T["flap"].start, T["flap"].end, T["flap"].mid   # 一段的開始、結束、中
 T["paper"].sub(0.0, 0.5)                        # 一段裡再切出的小步驟（前半）
 ```
 
-指令（`just sim`、檢查工具 `check_scene.py --tags` 等）見 [README 的常用指令](../README.md#常用指令)。
+指令（`just sim`、檢查工具 `check_scene.py --tags` 等）見 [README 的常用指令](../README.zh-TW.md#常用指令)。

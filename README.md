@@ -1,99 +1,101 @@
 # oled-anim
 
-用 Pygame 做 128×64 單色 OLED 動畫：在電腦上逐格算出畫面，輸出成 ESP32-C3 逐格播放用的資料。
-播放是使用者自己按鍵前進 / 倒退，所以每支動畫都能倒放（倒放就是時間倒流）。
+**English** | [繁體中文](README.zh-TW.md)
 
-- 顯示器：1.3 吋白色 SH1106 128×64 OLED，接 ESP32-C3
-- 畫面：30 fps，只有純黑與純白
-- 風格：程式產生的 3D 模型，畫成白色線稿（不做光影）
+Monochrome 128×64 OLED animations made with Pygame: every frame is computed on a PC and exported as data that an ESP32-C3 plays back frame by frame.
+The viewer steps forward and backward with buttons, so every animation can play in reverse (reverse playback is simply time running backwards).
 
-## 分工
+- Display: 1.3" white SH1106 128×64 OLED driven by an ESP32-C3
+- Frames: 30 fps, pure black and white only
+- Style: code-generated 3D models drawn as white line art (no shading)
 
-- **劇本**：你寫，在每支動畫 `scenes/<名稱>.py` 最上面的說明文字裡。
-- **動畫程式**：Claude 依劇本寫。程式裡的時間全部從劇本讀出來，只改時間不需要改程式。
-- **ESP32 韌體**：你處理；這個專案只負責輸出畫面資料。
+## Roles
 
-劇本怎麼寫、改了之後怎麼交接，見 **[劇本與程式的協作規範](docs/script-workflow.md)**。
+- **Script**: written by you, in the docstring at the top of each animation, `scenes/<name>.py`.
+- **Animation code**: written by Claude from the script. Every time value in the code is read from the script, so retiming never needs a code change.
+- **ESP32 firmware**: yours. This project only exports frame data.
 
-## 安裝
+For how to write a script and hand off changes, see the **[script and code workflow](docs/script-workflow.md)** (in Chinese).
 
-需要 [uv](https://docs.astral.sh/uv/) 與 [just](https://github.com/casey/just)。
+## Setup
+
+Requires [uv](https://docs.astral.sh/uv/) and [just](https://github.com/casey/just).
 
 ```bash
-just setup   # uv sync：安裝 pygame-ce、numpy
+just setup   # uv sync: installs pygame-ce and numpy
 ```
 
-## 常用指令
+## Commands
 
-| 指令 | 用途 |
+| Command | Purpose |
 |---|---|
-| `just list` | 列出所有動畫與輸出狀態 |
-| `just sim <名稱>` | 在模擬器播放；動畫檔比輸出新時會先自動重新輸出 |
-| `just sim <名稱> --real` | 以 1.3 吋 OLED 的實際大小顯示（播放中按 R 也能切換） |
-| `just sim <名稱> --scale N` | 指定放大倍數 |
-| `just render <名稱>` | 只輸出到 `out/<名稱>/` |
-| `just render-all` | 輸出所有動畫 |
-| `just preview <名稱>` | 不輸出，直接即時預覽 |
-| `just clean [名稱]` | 刪除某支（或全部）輸出 |
-| `uv run python .claude/skills/monochrome-pixel-pygame/scripts/check_scene.py <名稱> [--tags a,b]` | 檢查規則（只有黑白、可倒放、不會長時間靜止、線條間距），並產生對照圖 `out/.check/<名稱>.png`；`--tags` 只看劇本中指定的段落 |
+| `just list` | List all animations and their export status |
+| `just sim <name>` | Play in the simulator; re-exports first if the scene file is newer than its output |
+| `just sim <name> --real` | Show at the 1.3" OLED's physical size (press R while playing to toggle) |
+| `just sim <name> --scale N` | Set the zoom factor |
+| `just render <name>` | Export to `out/<name>/` only |
+| `just render-all` | Export every animation |
+| `just preview <name>` | Live preview without exporting |
+| `just clean [name]` | Delete one animation's output (or all of it) |
+| `uv run python .claude/skills/monochrome-pixel-pygame/scripts/check_scene.py <name> [--tags a,b]` | Check the rules (black and white only, reversible, no long frozen stretches, line spacing) and write a contact sheet to `out/.check/<name>.png`; `--tags` samples only the given script segments |
 
-### 模擬器操作
+### Simulator controls
 
-| 按鍵 | 動作 |
+| Key | Action |
 |---|---|
-| 按住 D 或 → | 正播 |
-| 按住 A 或 ← | 逆播 |
-| 放開 | 暫停 |
-| （循環） | 頭尾相接，和 ESP32 一樣：一開始就能逆播（從最後一格開始），順播到底回到第 0 格 |
-| R | 切換放大 / 實際大小 |
-| Home / End | 跳到開頭 / 結尾 |
-| Esc | 離開 |
+| Hold D or → | Play forward |
+| Hold A or ← | Play backward |
+| Release | Pause |
+| (looping) | Wraps around like the ESP32: you can play backward right away (starting from the last frame), and playing past the end returns to frame 0 |
+| R | Toggle zoomed / physical size |
+| Home / End | Jump to start / end |
+| Esc | Quit |
 
-實際大小模式會依視窗所在螢幕的 DPI 換算；畫面下方有 50 mm 校正尺，不準時加 `--dpi <數值>`。
+Physical-size mode converts using the DPI of the screen the window is on. A 50 mm calibration ruler is drawn below the display; if it is off, pass `--dpi <value>`.
 
-## 新增一支動畫
+## Adding an animation
 
-建立 `scenes/<名稱>.py`，只寫說明文字（劇本）就好，其他交給 Claude。格式見[協作規範](docs/script-workflow.md)。
+Create `scenes/<name>.py` containing only the docstring (the script) and leave the rest to Claude. See the [workflow](docs/script-workflow.md) for the format.
 
-## 檔案結構
+## Layout
 
-| 路徑 | 內容 |
+| Path | Contents |
 |---|---|
-| `scenes/<名稱>.py` | 一支動畫：最上面是劇本，下面是畫面程式 `draw(canvas, t)` |
-| `lib/line3d.py` | 線稿 3D：模型產生、鏡頭、深度、找線條、畫到畫面上 |
-| `lib/script.py` | 讀劇本時間軸 |
-| `lib/project.py` | 找專案根目錄（單獨使用或當 submodule） |
-| `main.py` | 預覽 / 輸出 |
-| `sim.py` | OLED 模擬器 |
-| `assets/fonts/cubic11.ttf` | 俐方體 11 號（繁體點陣字，所有畫面上的字都用它；用 12 的大小；SIL OFL 授權，見 `cubic11-LICENSE.txt`） |
-| `docs/` | 文件 |
-| `out/<名稱>/` | 輸出（見下方） |
-| `.claude/skills/monochrome-pixel-pygame/` | 給 Claude 的做法說明與檢查工具 |
+| `scenes/<name>.py` | One animation: the script at the top, then the drawing code `draw(canvas, t)` |
+| `lib/line3d.py` | Line-art 3D: mesh builders, camera, depth, line extraction, drawing to the canvas |
+| `lib/script.py` | Reads the script's timeline |
+| `lib/pages.py` | Letter text: wrapping, paging and per-page timing |
+| `lib/project.py` | Finds the project root (standalone or as a submodule) |
+| `main.py` | Preview / export |
+| `sim.py` | OLED simulator |
+| `assets/fonts/cubic11.ttf` | Cubic 11 (俐方體 11 號), a Traditional Chinese bitmap font used for all on-screen text; use it at size 12. SIL OFL, see `cubic11-LICENSE.txt` |
+| `docs/` | Documentation (in Chinese) |
+| `out/<name>/` | Output (see below) |
+| `.claude/skills/monochrome-pixel-pygame/` | Instructions and check tools for Claude |
 
-## 當成 submodule 用在自己的專案
+## Using it as a submodule in your own project
 
-想把自己的動畫放在另一個（例如私人的）repo，用 git submodule 引入 oled-anim：
+To keep your own animations in another (for example, private) repo, pull in oled-anim as a git submodule:
 
 ```bash
-git submodule add <oled-anim 的網址> oled-anim
+git submodule add <oled-anim URL> oled-anim
 mkdir scenes && touch scenes/__init__.py
-uv run oled-anim/main.py render <名稱>   # 在自己專案的根目錄執行
+uv run oled-anim/main.py render <name>   # run from your project's root
 ```
 
-工具會從目前資料夾往上找第一個有 `scenes/` 的資料夾當專案根目錄（也可用環境變數 `OLED_ANIM_PROJECT` 指定），
-讀那裡的 `scenes/`、輸出到那裡的 `out/`；`lib/` 與 `assets/` 一律來自 oled-anim。
-scene 裡要用字型時，用 `from lib.project import ASSETS` 取得 oled-anim 的 `assets/`。
-相依套件要裝在自己專案的環境裡（pygame-ce、numpy，見 `pyproject.toml`）。
+The tools treat the nearest folder at or above the current directory that contains `scenes/` as the project root (or set the `OLED_ANIM_PROJECT` environment variable). They read `scenes/` and write `out/` there, while `lib/` and `assets/` always come from oled-anim.
+In a scene, use `from lib.project import ASSETS` to reach oled-anim's `assets/` for fonts.
+`uv run oled-anim/main.py` builds its environment from oled-anim's own `pyproject.toml` (in `oled-anim/.venv`), so the outer project does not need to install pygame-ce or numpy itself.
 
-## 輸出
+## Output
 
-`just render <名稱>` 會產生 `out/<名稱>/`：
+`just render <name>` creates `out/<name>/`:
 
-| 檔案 | 用途 |
+| File | Purpose |
 |---|---|
-| `frames.h` | 給 ESP32 的 C 陣列 |
-| `frames.bin` | 同樣的資料（二進位），給模擬器讀 |
-| `meta.json` | 格數、fps 等資訊 |
+| `frames.h` | C array for the ESP32 |
+| `frames.bin` | The same data as binary, read by the simulator |
+| `meta.json` | Frame count, fps and other info |
 
-每格 1024 bytes，SH1106 / SSD1306 的 page 格式：8 個 page × 128 bytes，每個 byte 是垂直 8 個像素，bit0 在最上面。
-SH1106 內部是 132 欄，送資料時要偏移 2 欄（多數驅動程式庫會處理）。
+Each frame is 1024 bytes in SH1106 / SSD1306 page format: 8 pages × 128 bytes, each byte a vertical strip of 8 pixels with bit0 at the top.
+The SH1106 has 132 columns internally, so data must be offset by 2 columns (most driver libraries handle this).
