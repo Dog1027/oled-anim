@@ -62,12 +62,28 @@ just setup   # uv sync：安裝 pygame-ce、numpy
 | `scenes/<名稱>.py` | 一支動畫：最上面是劇本，下面是畫面程式 `draw(canvas, t)` |
 | `lib/line3d.py` | 線稿 3D：模型產生、鏡頭、深度、找線條、畫到畫面上 |
 | `lib/script.py` | 讀劇本時間軸 |
+| `lib/project.py` | 找專案根目錄（單獨使用或當 submodule） |
 | `main.py` | 預覽 / 輸出 |
 | `sim.py` | OLED 模擬器 |
 | `assets/fonts/cubic11.ttf` | 俐方體 11 號（繁體點陣字，所有畫面上的字都用它；用 12 的大小；SIL OFL 授權，見 `cubic11-LICENSE.txt`） |
 | `docs/` | 文件 |
 | `out/<名稱>/` | 輸出（見下方） |
 | `.claude/skills/monochrome-pixel-pygame/` | 給 Claude 的做法說明與檢查工具 |
+
+## 當成 submodule 用在自己的專案
+
+想把自己的動畫放在另一個（例如私人的）repo，用 git submodule 引入 oled-anim：
+
+```bash
+git submodule add <oled-anim 的網址> oled-anim
+mkdir scenes && touch scenes/__init__.py
+uv run oled-anim/main.py render <名稱>   # 在自己專案的根目錄執行
+```
+
+工具會從目前資料夾往上找第一個有 `scenes/` 的資料夾當專案根目錄（也可用環境變數 `OLED_ANIM_PROJECT` 指定），
+讀那裡的 `scenes/`、輸出到那裡的 `out/`；`lib/` 與 `assets/` 一律來自 oled-anim。
+scene 裡要用字型時，用 `from lib.project import ASSETS` 取得 oled-anim 的 `assets/`。
+相依套件要裝在自己專案的環境裡（pygame-ce、numpy，見 `pyproject.toml`）。
 
 ## 輸出
 

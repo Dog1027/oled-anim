@@ -63,7 +63,7 @@ DURATION = T.duration         # optional FPS (default 30)
 
 ON, OFF = (255, 255, 255), (0, 0, 0)
 
-FONT_PATH = Path(__file__).parent.parent / "assets" / "fonts" / "cubic11.ttf"
+FONT_PATH = ASSETS / "fonts" / "cubic11.ttf"  # from lib.project import ASSETS (works when oled-anim is a submodule)
 _font = None
 
 def font():

@@ -38,11 +38,16 @@ import pygame  # noqa: E402
 W, H = 128, 64
 
 
+ENGINE = Path(__file__).resolve().parents[4]  # oled-anim (resolve: this skill may be symlinked)
+sys.path.insert(0, str(ENGINE))
+from lib import project  # noqa: E402
+
+
 def find_root() -> Path:
-    for p in [Path.cwd(), *Path.cwd().parents]:
-        if (p / "scenes").is_dir() and (p / "main.py").exists():
-            return p
-    sys.exit("Project root not found (needs scenes/ and main.py); run inside the project")
+    root = project.root()  # nearest folder with scenes/ (oled-anim itself or the outer project)
+    if not (root / "scenes").is_dir():
+        sys.exit("Project root not found (needs scenes/); run inside the project")
+    return root
 
 
 def render(module, t: float, canvas: pygame.Surface) -> np.ndarray:

@@ -28,13 +28,15 @@ os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")  # 不用聲音；有些系統的音效驅動在結束時會卡住
 import pygame  # noqa: E402
 
+from lib import project  # noqa: E402
+
 WIDTH, HEIGHT = 128, 64
 FRAME_SIZE = WIDTH * HEIGHT // 8
 HUD_FONT_SIZE = 32  # 狀態列字級，不隨放大倍數改變
 HUD_PAD = 10
 HUD_H = HUD_FONT_SIZE + 2 * HUD_PAD
 GRID_MIN_SCALE = 4  # 放大到這個倍數以上才畫像素間的細縫
-OUT_DIR = Path(__file__).parent / "out"
+OUT_DIR = project.root() / "out"  # 見 lib/project.py
 
 # 白色 OLED：亮點白、不亮的地方是真正的全黑
 PIXEL_ON = (245, 248, 255)

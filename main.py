@@ -26,13 +26,14 @@ os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")  # 不用聲音；有些系統的音效驅動在結束時會卡住
 import pygame  # noqa: E402
 
+from lib import project  # noqa: E402
 from lib.script import ScriptError  # noqa: E402
 
 WIDTH, HEIGHT = 128, 64
 FRAME_SIZE = WIDTH * HEIGHT // 8  # 1024
 SCALE = 8  # 預覽放大倍數
 
-ROOT = Path(__file__).parent
+ROOT = project.use()  # 專案根目錄：單獨使用時是這裡，當 submodule 時是外層專案
 SCENES_DIR = ROOT / "scenes"
 OUT_DIR = ROOT / "out"
 
