@@ -25,6 +25,7 @@ import numpy as np
 import pygame
 
 from lib import line3d as l3
+from lib.motion import lerp, phase
 
 DURATION = 10
 
@@ -39,19 +40,6 @@ def font():
     if _font is None:
         _font = pygame.font.Font(FONT_PATH, 12)
     return _font
-
-
-def ease(x):
-    x = max(0.0, min(1.0, x))
-    return x * x * (3 - 2 * x)
-
-
-def phase(t, start, end):
-    return ease((t - start) / (end - start))
-
-
-def lerp(a, b, k):
-    return a + (b - a) * k
 
 
 # ---------------------------------------------------------------- 時間軸

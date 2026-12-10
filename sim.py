@@ -29,9 +29,8 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")  # 不用聲音；有些系統
 import pygame  # noqa: E402
 
 from lib import project  # noqa: E402
+from lib.oled import FRAME_SIZE, HEIGHT, WIDTH  # noqa: E402
 
-WIDTH, HEIGHT = 128, 64
-FRAME_SIZE = WIDTH * HEIGHT // 8
 HUD_FONT_SIZE = 32  # 狀態列字級，不隨放大倍數改變
 HUD_PAD = 10
 HUD_H = HUD_FONT_SIZE + 2 * HUD_PAD

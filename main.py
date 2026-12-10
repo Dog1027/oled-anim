@@ -27,10 +27,9 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")  # 不用聲音；有些系統
 import pygame  # noqa: E402
 
 from lib import project  # noqa: E402
+from lib.oled import FRAME_SIZE, HEIGHT, WIDTH  # noqa: E402
 from lib.script import ScriptError  # noqa: E402
 
-WIDTH, HEIGHT = 128, 64
-FRAME_SIZE = WIDTH * HEIGHT // 8  # 1024
 SCALE = 8  # 預覽放大倍數
 
 ROOT = project.use()  # 專案根目錄：單獨使用時是這裡，當 submodule 時是外層專案
@@ -57,11 +56,7 @@ def load_scene(name: str):
 def to_sh1106(canvas: pygame.Surface) -> bytes:
     """轉成 SH1106/SSD1306 page 格式：8 個 page × 128 bytes，
     每個 byte 是垂直 8 個像素，bit0 在最上面。"""
-    return pack(pygame.surfarray.array3d(canvas)[:, :, 0] > 127)
-
-
-def pack(px: np.ndarray) -> bytes:
-    """(x, y) 布林陣列 → page 格式 bytes。"""
+    px = pygame.surfarray.array3d(canvas)[:, :, 0] > 127  # (x, y) 布林陣列
     bits = px.reshape(WIDTH, HEIGHT // 8, 8)  # (x, page, bit)
     packed = (bits * (1 << np.arange(8))).sum(axis=2).astype(np.uint8)
     return packed.T.tobytes()  # page 優先
@@ -109,8 +104,7 @@ def run(name: str, render: bool) -> None:
         pygame.display.flip()
 
         if render:
-            px = pygame.surfarray.array3d(canvas)[:, :, 0] > 127
-            frames.append(pack(px))
+            frames.append(to_sh1106(canvas))
             if frame % fps == 0 or frame == total - 1:
                 print(f"\r輸出 {name}：{frame + 1}/{total} 格", end="", flush=True)
         else:

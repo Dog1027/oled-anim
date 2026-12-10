@@ -24,7 +24,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-W, H = 128, 64
+from lib.oled import HEIGHT as H, WIDTH as W
+
 NEAR = 0.05  # 近平面（相機前方這個距離以內的三角形不畫）
 
 
@@ -245,6 +246,11 @@ def rasterize(model, cam, poses=None, clip_y=None):
     if clip_y is not None:
         keep = WY.max(1) >= clip_y
         idx, X, Y, Z, WY, area = idx[keep], X[keep], Y[keep], Z[keep], WY[keep], area[keep]
+
+    # 依畫面上的高度排序後再分批：同一批的三角形在畫面上靠在一起，每批只要掃幾列，
+    # 不用掃整個畫面（約快一倍）。深度比較只在「更近」時才換，順序不影響結果。
+    o = np.argsort(Y.min(1), kind="stable")
+    idx, X, Y, Z, WY, area = idx[o], X[o], Y[o], Z[o], WY[o], area[o]
 
     zbuf = np.full(W * H, np.inf)
     tbuf = np.full(W * H, -1)

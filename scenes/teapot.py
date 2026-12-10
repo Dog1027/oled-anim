@@ -22,6 +22,7 @@ import numpy as np
 import pygame
 
 from lib import line3d as l3
+from lib.motion import phase
 
 DURATION = 12
 OFF = (0, 0, 0)
@@ -70,15 +71,6 @@ MODEL.build()
 
 
 # ---------------------------------------------------------------- 時間軸
-def ease(x):
-    x = max(0.0, min(1.0, x))
-    return x * x * (3 - 2 * x)
-
-
-def phase(t, start, end):
-    return ease((t - start) / (end - start))
-
-
 def tilt(t):
     """茶壺傾斜角（度）。"""
     if t < 8.5:

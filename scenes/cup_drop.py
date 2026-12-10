@@ -18,6 +18,7 @@ import numpy as np
 import pygame
 
 from lib import line3d as l3
+from lib.motion import phase
 
 DURATION = 8
 
@@ -167,15 +168,6 @@ def drops(t):
 
 
 # ---------------------------------------------------------------- 繪製
-def ease(x):
-    x = max(0.0, min(1.0, x))
-    return x * x * (3 - 2 * x)
-
-
-def phase(t, start, end):
-    return ease((t - start) / (end - start))
-
-
 def camera(t):
     """前段拉遠（懸空的杯子和碟子都要入鏡），落地後推近成特寫。"""
     k = phase(t, 2.2, 4.5)

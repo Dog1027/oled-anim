@@ -64,7 +64,8 @@ Create `scenes/<name>.py` containing only the docstring (the script) and leave t
 | `scenes/<name>.py` | One animation: the script at the top, then the drawing code `draw(canvas, t)` |
 | `lib/line3d.py` | Line-art 3D: mesh builders, camera, depth, line extraction, drawing to the canvas |
 | `lib/script.py` | Reads the script's timeline |
-| `lib/pages.py` | Letter text: wrapping, paging and per-page timing |
+| `lib/motion.py` | Easing and interpolation shared by scenes: `ease`, `phase`, `lerp` |
+| `lib/oled.py` | OLED specs: 128×64, 1024 bytes per frame |
 | `lib/project.py` | Finds the project root (standalone or as a submodule) |
 | `main.py` | Preview / export |
 | `sim.py` | OLED simulator |

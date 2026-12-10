@@ -28,7 +28,6 @@ The user writes the script; Claude writes the code. Follow `docs/script-workflow
 
 - The timeline in the scene's docstring is the single source of truth. Each line is `start [tag] description` (a segment ends where the next one starts) and the last line is `<time> 結束` (the video length). Read it with `T = script.timeline(__doc__)`, set `DURATION = T.duration`, and derive **every** time in the code from tags (`T["flap"].start`, `.mid`, `.sub(0.0, 0.5)`), including camera keyframes. Never hard-code a second that appears in the script. Then a timing edit needs no code change.
 - Docstring sections: the user's intro and timeline (never rewrite their text; only add tags to new lines), **做法** (Claude's interpretation per tag), and **待確認** (open questions; ask rather than guess).
-- Letter text lives in the docstring's 信的內容 section (`- [tag] 「…」`, may span lines; ／ line break, ＃ page break). Read it with `pages.texts(__doc__)` and lay it out with `pages.Letter(text, T[tag], pages.font_measure(font()))`: it wraps, paginates, schedules write/hold/flip per page, appends the heart, and lists `warnings` (segment too short, with a suggested length). Missing glyphs raise `TextError`. Page flips are 3D; page dots go in the right margin (x 119–123).
 - The sim loops at both ends like the ESP32: reverse works from frame 0 (wraps to the last frame), forward wraps back to frame 0.
 - When the user says they changed the script, read `git diff` on the scene to see exactly which lines changed, and touch only those segments.
 - Check with `check_scene.py <name> --tags <changed tags>` (the contact sheet then shows the start, middle and end of those segments, labelled with tags).
@@ -57,6 +56,7 @@ from pathlib import Path
 import pygame
 
 from lib import script
+from lib.motion import ease, lerp, phase  # shared easing helpers; don't redefine them in the scene
 
 T = script.timeline(__doc__)  # all times come from the script above
 DURATION = T.duration         # optional FPS (default 30)
@@ -71,13 +71,6 @@ def font():
     if _font is None:
         _font = pygame.font.Font(FONT_PATH, 12)
     return _font
-
-def ease(x):
-    x = max(0.0, min(1.0, x))
-    return x * x * (3 - 2 * x)
-
-def phase(t, start, end):
-    return ease((t - start) / (end - start))
 
 def draw(canvas: pygame.Surface, t: float) -> None:
     canvas.fill(OFF)

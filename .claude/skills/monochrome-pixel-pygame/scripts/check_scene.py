@@ -35,12 +35,10 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")  # 不用聲音；有些系統
 import numpy as np  # noqa: E402
 import pygame  # noqa: E402
 
-W, H = 128, 64
-
-
 ENGINE = Path(__file__).resolve().parents[4]  # oled-anim (resolve: this skill may be symlinked)
 sys.path.insert(0, str(ENGINE))
 from lib import project  # noqa: E402
+from lib.oled import HEIGHT as H, WIDTH as W  # noqa: E402
 
 
 def find_root() -> Path:

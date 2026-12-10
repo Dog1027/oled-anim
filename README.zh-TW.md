@@ -64,7 +64,8 @@ just setup   # uv sync：安裝 pygame-ce、numpy
 | `scenes/<名稱>.py` | 一支動畫：最上面是劇本，下面是畫面程式 `draw(canvas, t)` |
 | `lib/line3d.py` | 線稿 3D：模型產生、鏡頭、深度、找線條、畫到畫面上 |
 | `lib/script.py` | 讀劇本時間軸 |
-| `lib/pages.py` | 信的文字：斷行、分頁、每頁的時間 |
+| `lib/motion.py` | scene 共用的緩動與內插：`ease`、`phase`、`lerp` |
+| `lib/oled.py` | OLED 規格：128×64、每格 1024 bytes |
 | `lib/project.py` | 找專案根目錄（單獨使用或當 submodule） |
 | `main.py` | 預覽 / 輸出 |
 | `sim.py` | OLED 模擬器 |
