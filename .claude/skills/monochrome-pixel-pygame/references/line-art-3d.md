@@ -74,7 +74,7 @@ Read this before designing or reviewing a 3D scene. Everything here comes from w
 
 ## 6. Checking
 
-**Look at true size.** The user's display is a **1.3" white SH1106** (active area 29.42 × 14.70 mm, ~0.23 mm per pixel). Suggest `just sim <name> --real` (or pressing R in the sim): it shows the frame at the panel's physical size using the monitor's DPI, with a 50 mm ruler to verify. On a typical monitor one OLED pixel is smaller than one screen pixel, so details that are clear in the 8× view may be invisible on the device.
+**Look at true size.** These displays are tiny: a common 1.3" 128x64 OLED has an active area of 29.42 × 14.70 mm (~0.23 mm per pixel). Suggest `just sim <name> --real` (or pressing R in the sim): it shows the frame at that physical size using the monitor's DPI, with a 50 mm ruler to verify. On a typical monitor one OLED pixel is smaller than one screen pixel, so details that are clear in the 8× view may be invisible on the device.
 
 **Compare parameters side by side.** When tuning camera angle, thresholds or proportions, render 3–4 options into one contact sheet image (rows = options, columns = a few timestamps) instead of changing one value at a time.
 

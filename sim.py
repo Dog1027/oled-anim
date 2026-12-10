@@ -1,4 +1,4 @@
-"""OLED 播放模擬器：讀取 out/<名稱>/ 的輸出，模擬 128x64 SH1106 的畫面。
+"""OLED 播放模擬器：讀取 out/<名稱>/ 的輸出，模擬 128x64 單色螢幕的畫面。
 
     uv run sim.py <名稱>              播放 out/<名稱>/（先用 main.py render <名稱> 輸出）
     uv run sim.py <名稱> --scale 4    指定放大倍數（1 = 128x64 個螢幕像素）
@@ -42,7 +42,7 @@ PIXEL_ON = (245, 248, 255)
 PIXEL_OFF = (0, 0, 0)
 BG = (0, 0, 0)
 
-# 1.3 吋 SH1106 128x64 的顯示區（像素間距約 0.23 mm）
+# 實際大小模式用：常見 1.3 吋 128x64 OLED 的顯示區（像素間距約 0.23 mm）
 OLED_MM = (29.42, 14.70)
 CAL_MM = 50  # 校正尺長度
 
@@ -177,7 +177,7 @@ def draw_ruler(surface, font, x, y, ppmm):
 
 def main() -> None:
     names = available()
-    parser = argparse.ArgumentParser(description="SH1106 128x64 OLED 模擬器")
+    parser = argparse.ArgumentParser(description="128x64 單色螢幕模擬器")
     parser.add_argument("name", nargs="?", help="out/ 裡的動畫名稱")
     parser.add_argument("--scale", type=int, help="放大倍數（整數），預設自動")
     parser.add_argument("--real", action="store_true", help="以 1.3 吋 OLED 的實際物理大小顯示（也可按 R 切換）")
@@ -207,7 +207,7 @@ def main() -> None:
     window = pygame.display.set_mode(
         (max(WIDTH * scale, min_w), HEIGHT * scale + HUD_H), pygame.RESIZABLE
     )
-    pygame.display.set_caption(f"SH1106 模擬器：{name} — 按住 D/→ 正播、A/← 逆播，R 切換實際大小")
+    pygame.display.set_caption(f"128x64 模擬器：{name} — 按住 D/→ 正播、A/← 逆播，R 切換實際大小")
     oled = pygame.Surface((WIDTH, HEIGHT))
     clock = pygame.time.Clock()
 
@@ -240,7 +240,7 @@ def main() -> None:
         forward = bool(held & {pygame.K_d, pygame.K_RIGHT})
         backward = bool(held & {pygame.K_a, pygame.K_LEFT})
         step = int(forward) - int(backward)
-        frame = (frame + step) % count  # 和 ESP32 一樣循環：順播到底回到第 0 格，第 0 格逆播接最後一格
+        frame = (frame + step) % count  # 頭尾相接循環：順播到底回到第 0 格，第 0 格逆播接最後一格
 
         win_w, win_h = window.get_size()
         pygame.surfarray.blit_array(oled, lut[frames[frame].T.astype(np.uint8)])

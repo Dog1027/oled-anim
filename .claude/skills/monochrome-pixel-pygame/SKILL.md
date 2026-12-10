@@ -1,13 +1,13 @@
 ---
 name: monochrome-pixel-pygame
-description: Create, edit, or debug 128x64 1-bit test animations (scenes) for this project's SH1106 OLED in Pygame. Use whenever the user asks for a new test animation/測試動畫, wants to change an existing scene in scenes/, mentions the OLED, frames.h, render/sim, reverse playback (倒放/逆播), 3D models/line art (3D 模型/線條), pixel jitter, or pixel fonts in this project — even if they don't say "Pygame" or "skill".
+description: Create, edit, or debug 128x64 1-bit test animations (scenes) for this project's 128x64 monochrome display in Pygame. Use whenever the user asks for a new test animation/測試動畫, wants to change an existing scene in scenes/, mentions the OLED, frames.h, render/sim, reverse playback (倒放/逆播), 3D models/line art (3D 模型/線條), pixel jitter, or pixel fonts in this project — even if they don't say "Pygame" or "skill".
 ---
 
 # monochrome-pixel-pygame
 
-Build animations for a 128x64 monochrome SH1106 OLED (1.3", white pixels). Each animation is rendered offline into frame data that an ESP32-C3 plays back frame by frame. The user steps through frames themselves — holding a key to play forward *or backward* — so every frame must be reproducible from its timestamp alone.
+Build animations for any 128x64 monochrome display (white pixels on black). Each animation is rendered offline into frame data that a microcontroller plays back frame by frame. The user steps through frames themselves — holding a key to play forward *or backward* — so every frame must be reproducible from its timestamp alone.
 
-The user handles the ESP32 firmware. Only work on the Pygame side unless asked.
+The user handles the playback firmware. Only work on the Pygame side unless asked.
 
 ## Project layout
 
@@ -16,7 +16,7 @@ The user handles the ESP32 firmware. Only work on the Pygame side unless asked.
 | `scenes/<name>.py` | One animation per file, exposes `draw(canvas, t)` |
 | `main.py` | Preview / render framework (don't put animation code here) |
 | `sim.py` | OLED simulator that plays `out/<name>/frames.bin` |
-| `out/<name>/` | Render output: `frames.h` (ESP32), `frames.bin` + `meta.json` (sim) |
+| `out/<name>/` | Render output: `frames.h` (firmware), `frames.bin` + `meta.json` (sim) |
 | `lib/line3d.py` | Line-art 3D renderer: mesh builders, camera, z-buffer, line extraction, blit |
 | `assets/fonts/cubic11.ttf` | Cubic 11 pixel font with Traditional Chinese glyphs (use size 12; SIL OFL) |
 
@@ -28,7 +28,7 @@ The user writes the script; Claude writes the code. Follow `docs/script-workflow
 
 - The timeline in the scene's docstring is the single source of truth. Each line is `start [tag] description` (a segment ends where the next one starts) and the last line is `<time> 結束` (the video length). Read it with `T = script.timeline(__doc__)`, set `DURATION = T.duration`, and derive **every** time in the code from tags (`T["flap"].start`, `.mid`, `.sub(0.0, 0.5)`), including camera keyframes. Never hard-code a second that appears in the script. Then a timing edit needs no code change.
 - Docstring sections: the user's intro and timeline (never rewrite their text; only add tags to new lines), **做法** (Claude's interpretation per tag), and **待確認** (open questions; ask rather than guess).
-- The sim loops at both ends like the ESP32: reverse works from frame 0 (wraps to the last frame), forward wraps back to frame 0.
+- The sim loops at both ends, as playback on the device should: reverse works from frame 0 (wraps to the last frame), forward wraps back to frame 0.
 - When the user says they changed the script, read `git diff` on the scene to see exactly which lines changed, and touch only those segments.
 - Check with `check_scene.py <name> --tags <changed tags>` (the contact sheet then shows the start, middle and end of those segments, labelled with tags).
 - Report back as: segments handled and how each was interpreted; the contact sheet; what still needs watching in the sim (pacing, very short segments).

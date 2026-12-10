@@ -1,4 +1,4 @@
-"""128x64 單色動畫的預覽與輸出，給 SH1106 OLED 逐幀播放。
+"""128x64 單色動畫的預覽與輸出，給 128x64 單色螢幕逐幀播放。
 
 每個動畫是 scenes/<名稱>.py，裡面寫 draw(canvas, t)。
 可選擇性定義 FPS（預設 30）、DURATION（秒，預設 30）。
@@ -6,7 +6,7 @@
 
     uv run main.py preview <名稱>   即時預覽
     uv run main.py render <名稱>    輸出到 out/<名稱>/：
-        frames.h             SH1106 page 格式，給 ESP32
+        frames.h             page 格式的 C 陣列，給韌體
         frames.bin           同樣的資料（原始 bytes），給 sim.py
         meta.json            fps、影格數等資訊
     uv run main.py list             列出所有動畫與輸出狀態
@@ -54,8 +54,8 @@ def load_scene(name: str):
 
 
 def to_sh1106(canvas: pygame.Surface) -> bytes:
-    """轉成 SH1106/SSD1306 page 格式：8 個 page × 128 bytes，
-    每個 byte 是垂直 8 個像素，bit0 在最上面。"""
+    """轉成 page 格式（SSD1306、SH1106 等控制晶片的顯示記憶體排法）：
+    8 個 page × 128 bytes，每個 byte 是垂直 8 個像素，bit0 在最上面。"""
     px = pygame.surfarray.array3d(canvas)[:, :, 0] > 127  # (x, y) 布林陣列
     bits = px.reshape(WIDTH, HEIGHT // 8, 8)  # (x, page, bit)
     packed = (bits * (1 << np.arange(8))).sum(axis=2).astype(np.uint8)

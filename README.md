@@ -2,10 +2,10 @@
 
 **English** | [繁體中文](README.zh-TW.md)
 
-Monochrome 128×64 OLED animations made with Pygame: every frame is computed on a PC and exported as data that an ESP32-C3 plays back frame by frame.
+Monochrome 128×64 OLED animations made with Pygame: every frame is computed on a PC and exported as data that a microcontroller plays back frame by frame.
 The viewer steps forward and backward with buttons, so every animation can play in reverse (reverse playback is simply time running backwards).
 
-- Display: 1.3" white SH1106 128×64 OLED driven by an ESP32-C3
+- Display: any monochrome 128×64 screen (see [Output](#output) for the data format)
 - Frames: 30 fps, pure black and white only
 - Style: code-generated 3D models drawn as white line art (no shading)
 
@@ -13,7 +13,7 @@ The viewer steps forward and backward with buttons, so every animation can play 
 
 - **Script**: written by you, in the docstring at the top of each animation, `scenes/<name>.py`.
 - **Animation code**: written by Claude from the script. Every time value in the code is read from the script, so retiming never needs a code change.
-- **ESP32 firmware**: yours. This project only exports frame data.
+- **Playback firmware**: yours. This project only exports frame data.
 
 For how to write a script and hand off changes, see the **[script and code workflow](docs/script-workflow.md)** (in Chinese).
 
@@ -46,7 +46,7 @@ just setup   # uv sync: installs pygame-ce and numpy
 | Hold D or → | Play forward |
 | Hold A or ← | Play backward |
 | Release | Pause |
-| (looping) | Wraps around like the ESP32: you can play backward right away (starting from the last frame), and playing past the end returns to frame 0 |
+| (looping) | Wraps around at both ends: you can play backward right away (starting from the last frame), and playing past the end returns to frame 0 |
 | R | Toggle zoomed / physical size |
 | Home / End | Jump to start / end |
 | Esc | Quit |
@@ -94,9 +94,11 @@ In a scene, use `from lib.project import ASSETS` to reach oled-anim's `assets/` 
 
 | File | Purpose |
 |---|---|
-| `frames.h` | C array for the ESP32 |
+| `frames.h` | C array for the firmware |
 | `frames.bin` | The same data as binary, read by the simulator |
 | `meta.json` | Frame count, fps and other info |
 
-Each frame is 1024 bytes in SH1106 / SSD1306 page format: 8 pages × 128 bytes, each byte a vertical strip of 8 pixels with bit0 at the top.
+Each frame is 1024 bytes in page format: 8 pages × 128 bytes, each byte a vertical strip of 8 pixels with bit0 at the top.
+This is the layout of the display memory in common 128×64 controllers such as the SSD1306, SH1106 and SSD1309, so a frame can be copied straight to the screen.
+Libraries that draw row-by-row bitmaps (for example Adafruit GFX `drawBitmap`) need the frames converted first.
 The SH1106 has 132 columns internally, so data must be offset by 2 columns (most driver libraries handle this).
