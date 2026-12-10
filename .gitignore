@@ -1,0 +1,5 @@
+__pycache__/
+.venv/
+# 輸出可用 just render 重新產生
+out/
+.claude/settings.local.json
